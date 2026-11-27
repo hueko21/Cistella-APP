@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1b5a39">
+<meta name="description" content="Menús setmanals i llista de la compra amb pressupost">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cistella">
+<title>Cistella — menús amb pressupost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: amable i pràctica, com una veïna que sap comprar bé
+   IDEA: la setmana de menús penjada a la nevera + el tiquet del súper
+   PICTURE: el pla setmanal i el comptador del pressupost són la peça central
+   COLOUR and TYPE: verd de parada de mercat, blanc, tomàquet com a accent; Outfit + Figtree
+   LAYOUT: barra superior amb pestanyes, una columna ampla, targetes de dia en graella */
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f1,#0f1411);--card:light-dark(#ffffff,#18201b);--ink:light-dark(#17201a,#ecf1ec);--mut:light-dark(#5b675f,#9db0a3);--line:light-dark(#e1e4dc,#2a362e);--band:light-dark(#1b5a39,#0d2619);--g:light-dark(#1d6b43,#74d39c);--onG:light-dark(#fff,#08160e);--soft:light-dark(#e6f2ea,#1b2e22);--tom:light-dark(#d8432a,#ff8a6b);--mus:#f2b322}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-tap-highlight-color:transparent}body{margin:0;overscroll-behavior-y:none;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.08;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px);font-weight:800}h2{font-size:24px;font-weight:700}h3{font-size:18px;font-weight:700}
+p{margin:0 0 1em}a{color:var(--g)}
+.top{background:var(--band);color:#fff;position:sticky;top:0;z-index:5}
+.topin{max-width:1180px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 0 max(4vw,14px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px}
+.brand{display:flex;align-items:center;gap:10px;font:800 22px Outfit,sans-serif;color:#fff;text-decoration:none;margin-right:auto;padding-bottom:8px}
+.brand svg{width:34px;height:34px}
+nav{display:flex;gap:2px;overflow-x:auto;width:100%;scrollbar-width:none}
+nav a svg{display:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+nav a{flex:none;color:#d8eadf;text-decoration:none;padding:10px 14px 12px;font-weight:600;border-bottom:3px solid transparent}
+nav a[aria-current]{color:#fff;border-color:var(--mus)}
+nav a:focus-visible{outline:2px solid var(--mus);outline-offset:-2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,14px) 80px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.mut{color:var(--mut)}.small{font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:1px solid transparent;background:var(--g);color:var(--onG);font:600 16px Figtree,sans-serif;cursor:pointer;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.big{min-height:52px;padding:0 26px;font-size:17px}
+.btn:disabled{opacity:.55;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,label:has(input:focus-visible){outline:3px solid var(--mus);outline-offset:2px}
+.row2{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;margin-bottom:22px}
+.tot{font:800 clamp(44px,8vw,76px)/1 Outfit,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.tot small{font-size:.38em;font-weight:600;color:var(--mut);letter-spacing:0}
+.meter{height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin:16px 0 10px}
+.meter i{display:block;height:100%;background:var(--g);border-radius:99px;transition:width .5s}
+.meter.over i{background:var(--tom)}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fact{background:var(--soft);border-radius:14px;padding:12px 14px}
+.fact b{display:block;font:700 22px Outfit,sans-serif;white-space:nowrap}
+.goal{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:12px;align-items:center}.fact b small{font:500 13px Figtree,sans-serif}
+@media(max-width:860px){.goal{grid-template-columns:repeat(2,minmax(0,1fr))}.goal>div:first-child{grid-column:1/-1}}
+.sess{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}.batch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.warn{background:light-dark(#fde9e4,#3a1d16);color:light-dark(#8a2412,#ffc1b1);border-radius:14px;padding:12px 14px;margin:12px 0 0}
+/* days */
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px 6px}
+.day h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 4px}
+.day h3 span{font:600 13px Figtree,sans-serif;color:var(--mut)}
+.meal{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.meal .lab{font-size:13px;color:var(--mut);font-weight:600}
+.rn{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);font:600 16px/1.3 Figtree,sans-serif;padding:2px 0;cursor:pointer}
+.rn:hover{color:var(--g)}
+.meta{font-size:13px;color:var(--mut);white-space:nowrap}
+.ico{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.ico svg{width:20px;height:20px}
+.out{color:var(--mut);font-style:italic}
+/* forms */
+.form{display:grid;gap:20px;max-width:760px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.field{display:grid;gap:6px}.field>span{font-weight:600}
+input[type=number],input[type=text],input[type=search],select,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:46px;padding:10px 12px;width:100%}
+textarea{min-height:140px;resize:vertical}
+fieldset{border:0;padding:0;margin:0;display:grid;gap:8px}legend{font-weight:600;padding:0;margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;user-select:none}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip:has(input:checked){background:var(--g);color:var(--onG);border-color:var(--g)}
+.chip.sm{min-height:38px;font-size:15px}
+/* list */
+.lhead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.sec{margin:22px 0 6px;font:700 15px Outfit,sans-serif;color:var(--g)}
+.item{display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.item input[type=checkbox]{width:24px;height:24px;margin:10px;accent-color:var(--g)}
+.item .nm{font-weight:600}.item.done .nm{text-decoration:line-through;color:var(--mut)}
+.pr{min-height:44px;padding:0 10px;border-radius:10px;border:1px dashed var(--line);background:none;color:var(--ink);font:700 16px Figtree,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;cursor:pointer}
+.pr.ed{border-style:solid;border-color:var(--g)}
+.tx{min-height:44px;padding:0 10px;border:0;background:none;color:var(--mut);font:500 14px Figtree,sans-serif;cursor:pointer;white-space:nowrap}
+.tx:hover{color:var(--g)}
+.receipt{display:flex;justify-content:space-between;gap:10px;font:700 20px Outfit,sans-serif;padding:14px 0;border-top:2px solid var(--ink);margin-top:10px}
+/* recipes */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.rc{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer;color:var(--ink);font:inherit;display:grid;gap:4px}
+.rc:hover{border-color:var(--g)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--soft);color:var(--g);margin-right:4px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-bottom:20px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgb(0 0 0/.45);display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}
+.sheet{background:var(--card);color:var(--ink);border-radius:20px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:22px clamp(16px,3vw,28px)}
+.shead{display:flex;justify-content:space-between;gap:10px;align-items:start}
+.ings{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:2px}
+.ings li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ings b{font-variant-numeric:tabular-nums;white-space:nowrap}
+ol.steps{padding-left:1.3em;display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;color:var(--ink);font:inherit;cursor:pointer;min-height:52px}
+.opt:hover{background:var(--soft)}.opt .d{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.opt .d.up{color:var(--tom)}.opt .d.dn{color:var(--g)}
+/* cook mode */
+.cook{position:fixed;inset:0;background:var(--band);color:#fff;z-index:30;display:grid;grid-template-rows:auto 1fr auto;padding:max(16px,env(safe-area-inset-top)) max(4vw,16px) max(16px,env(safe-area-inset-bottom))}
+.cook[hidden]{display:none}
+.cook .ctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cook .ico{background:transparent;color:#fff;border-color:rgb(255 255 255/.3)}
+.cbody{display:grid;align-content:center;max-width:900px;margin:0 auto;width:100%;overflow:auto;padding:20px 0}
+.cstep{font:600 clamp(26px,4.6vw,44px)/1.25 Outfit,sans-serif;text-wrap:pretty}
+.cbody ul{font-size:clamp(19px,2.6vw,24px);padding-left:1.1em}
+.timer{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.timer .clock{font:800 clamp(40px,7vw,64px)/1 Outfit,sans-serif;font-variant-numeric:tabular-nums}
+.timer.ring .clock{color:var(--mus);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.cnav{display:flex;justify-content:space-between;gap:12px;max-width:900px;width:100%;margin:0 auto}
+.cnav .btn{background:#fff;color:#123a25;min-width:120px}
+.cnav .btn.ghost{background:transparent;color:#fff;border-color:rgb(255 255 255/.4)}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots i{width:8px;height:8px;border-radius:50%;background:rgb(255 255 255/.3)}.dots i.on{background:var(--mus)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;z-index:40;max-width:calc(100vw - 32px);font-weight:600}
+.toast[hidden]{display:none}
+.empty{text-align:center;padding:40px 16px}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:760px){.hero,.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .topin{padding-bottom:10px}.brand{padding-bottom:0;font-size:20px}
+ nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--band);justify-content:space-around;gap:0;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-shadow:0 -1px 0 rgb(255 255 255/.08),0 -8px 24px rgb(0 0 0/.15)}
+ nav a{flex:1 1 0;display:grid;justify-items:center;gap:2px;padding:9px 2px 8px;font-size:11.5px;border-bottom:0;border-top:3px solid transparent}
+ nav a svg{display:block}nav a[aria-current]{border-top-color:var(--mus)}
+ .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+ .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .modal{place-items:end center;padding:0}.sheet{border-radius:22px 22px 0 0;max-height:90vh;padding-bottom:calc(22px + env(safe-area-inset-bottom))}
+}
+@media(max-width:600px){.item{grid-template-columns:40px minmax(0,1fr) auto}.item .pr{grid-row:1;grid-column:3}.item .tx{grid-row:2;grid-column:2/4;justify-self:start;min-height:32px;padding:0}.ings li{grid-template-columns:5.5em minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<a class="brand" href="#setmana" aria-label="Cistella, inici"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 16h24l-3 17H11z" fill="#f2b322"/><path d="M11 16c1-7 5-10 9-10s8 3 9 10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M14 21v8M20 21v8M26 21v8" stroke="#1b5a39" stroke-width="2.4" stroke-linecap="round"/><circle cx="30" cy="11" r="5" fill="#e4533a"/><path d="M30 6c0-2 1-3 3-3" stroke="#74d39c" stroke-width="2" fill="none"/></svg>Cistella</a>
+<nav id="nav" aria-label="Seccions">
+<a href="#setmana"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Setmana</span></a>
+<a href="#llista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h2l2 10h10l2-7H7"/><circle cx="9.5" cy="20" r="1"/><circle cx="16.5" cy="20" r="1"/></svg><span>Llista</span></a>
+<a href="#nevera"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M5 10h14M8.5 6v1.5M8.5 13v3"/></svg><span>Nevera</span></a>
+<a href="#receptes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg><span>Receptes</span></a>
+<a href="#ajustos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span>Ajustos</span></a>
+</nav>
+</div></header>
+<main class="wrap" id="main"></main>
+<div class="modal" id="modal" hidden><div class="sheet" role="dialog" aria-modal="true" id="sheet"></div></div>
+<div class="cook" id="cook" hidden role="dialog" aria-modal="true" aria-label="Mode cuina"></div>
+<div class="toast" id="toast" hidden role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EUR=new Intl.NumberFormat('ca-ES',{style:'currency',currency:'EUR'});
+const money=n=>EUR.format(n);
+const cu=n=>Promise.resolve(null);
+
+const STORES={mercadona:['Mercadona',1],lidl:['Lidl',.94],aldi:['Aldi',.93],dia:['Dia',.97],alcampo:['Alcampo',.98],carrefour:['Carrefour',1.04],consum:['Consum',1.05],caprabo:['Caprabo',1.08],condis:['Condis',1.09],bonpreu:['Bonpreu / Esclat',1.1]};
+const SECS=['Fruita i verdura','Carn i peix','Làctics i ous','Congelats','Forn','Rebost'];
+// id: [nom del paquet, nom curt, secció, mida, unitat, preu base €, al·lèrgens/tipus]
+const RAW={
+arros:["Arròs rodó (1 kg)","arròs",5,1000,"g",1.30,""],
+pasta:["Pasta seca (1 kg)","pasta",5,1000,"g",1.40,"g"],
+cusc:["Cuscús (500 g)","cuscús",5,500,"g",1.35,"g"],
+llent:["Llenties cuites (pot 540 g)","llenties cuites",5,540,"g",0.95,""],
+cigr:["Cigrons cuits (pot 570 g)","cigrons cuits",5,570,"g",0.85,""],
+mong:["Mongetes blanques cuites (pot 570 g)","mongetes blanques",5,570,"g",0.89,""],
+tritu:["Tomàquet triturat (800 g)","tomàquet triturat",5,800,"g",0.95,""],
+tonyina:["Tonyina en oli (pack 3)","tonyina",5,240,"g",3.10,"p"],
+coco:["Llet de coco (400 ml)","llet de coco",5,400,"ml",1.45,""],
+brou:["Brou de verdures (1 l)","brou de verdures",5,1000,"ml",1.10,""],
+tortill:["Tortilles de blat (8 u)","tortilles de blat",4,8,"u",1.45,"g"],
+patata:["Patates (malla 3 kg)","patata",0,3000,"g",3.60,""],
+ceba:["Cebes (malla 1 kg)","ceba",0,1000,"g",1.65,""],
+all:["Alls (malla 250 g)","all",0,250,"g",1.25,""],
+tomat:["Tomàquets (1 kg)","tomàquet",0,1000,"g",2.35,""],
+pebrot:["Pebrots (3 u)","pebrot",0,3,"u",2.15,""],
+carbasso:["Carbassons (1 kg)","carbassó",0,1000,"g",1.75,""],
+pastanaga:["Pastanagues (1 kg)","pastanaga",0,1000,"g",0.99,""],
+espinac:["Espinacs frescos (300 g)","espinacs",0,300,"g",1.45,""],
+broquil:["Bròquil (500 g)","bròquil",0,500,"g",1.55,""],
+amanida:["Enciam en bossa (250 g)","enciam",0,250,"g",1.20,""],
+xamp:["Xampinyons (250 g)","xampinyons",0,250,"g",1.35,""],
+llimona:["Llimones (malla 1 kg)","llimona",0,1000,"g",1.65,""],
+carbassa:["Carbassa (1 kg)","carbassa",0,1000,"g",1.55,""],
+ous:["Ous (dotzena)","ous",2,12,"u",2.45,"o"],
+formatge:["Formatge ratllat (200 g)","formatge ratllat",2,200,"g",1.85,"l"],
+nata:["Nata per cuinar (200 ml)","nata per cuinar",2,200,"ml",0.85,"l"],
+tofu:["Tofu ferm (400 g)","tofu",2,400,"g",2.25,"s"],
+pit:["Pit de pollastre (500 g)","pit de pollastre",1,500,"g",3.45,"c"],
+cuixa:["Cuixes de pollastre (1 kg)","cuixes de pollastre",1,1000,"g",3.70,"c"],
+picada:["Carn picada mixta (500 g)","carn picada",1,500,"g",3.35,"ck"],
+llom:["Llom de porc a filets (500 g)","llom de porc",1,500,"g",3.30,"ck"],
+salmo:["Salmó, 2 talls (250 g)","salmó",1,250,"g",4.60,"p"],
+lluc:["Lluç congelat (400 g)","lluç",3,400,"g",3.25,"p"],
+gamba:["Gambes pelades congelades (400 g)","gambes",3,400,"g",4.60,"m"],
+pesols:["Pèsols congelats (1 kg)","pèsols",3,1000,"g",1.75,""],
+mongv:["Mongeta verda congelada (1 kg)","mongeta verda",3,1000,"g",1.65,""]};
+const I={};for(const k in RAW){const v=RAW[k];I[k]={n:v[0],sn:v[1],sec:SECS[v[2]],pk:v[3],u:v[4],p:v[5],f:v[6]}}
+// kcal i proteïna (g) per 100 g/ml, o per unitat si la unitat és "u" (valors orientatius)
+const NUT={arros:[350,7],pasta:[355,12.5],cusc:[360,12.5],llent:[116,9],cigr:[120,7],mong:[100,7],tritu:[30,1.4],tonyina:[190,26],coco:[190,1.9],brou:[5,.3],tortill:[120,3.5],patata:[77,2],ceba:[40,1.1],all:[149,6.4],tomat:[18,.9],pebrot:[40,1.5],carbasso:[17,1.2],pastanaga:[41,.9],espinac:[23,2.9],broquil:[34,2.8],amanida:[15,1.4],xamp:[22,3.1],llimona:[29,1.1],carbassa:[26,1],ous:[78,6.5],formatge:[400,27],nata:[195,2.5],tofu:[145,15],pit:[110,23],cuixa:[150,16],picada:[230,18],llom:[140,22],salmo:[200,20],lluc:[75,16],gamba:[80,18],pesols:[80,5.4],mongv:[31,1.8]};
+const OIL=90; // cullerada d'oli per ració
+const GOALS=[["perdre","Perdre pes"],["mantenir","Mantenir-me"],["muscul","Guanyar múscul"],["sa","Menjar més sa"]];
+const ACTS=[[1.2,"Sedentària (feina asseguda, poc moviment)"],[1.375,"Lleugera (camino o faig esport 1-3 dies)"],[1.55,"Moderada (esport 3-5 dies)"],[1.725,"Alta (esport intens gairebé cada dia)"]];
+function nutri(r){let k=OIL,p=0;for(const id in r.q){const n=NUT[id];if(!n)continue;const m=I[id].u==="u"?r.q[id]:r.q[id]/100;k+=n[0]*m;p+=n[1]*m}return{k,p}}
+function vegG(r){let g=0;for(const id in r.q)if(I[id]&&(I[id].sec==="Fruita i verdura"||id==="mongv"||id==="pesols"))g+=I[id].u==="u"?r.q[id]*150:r.q[id];return g}
+function target(){if(!S.goal||!S.h||!S.w||!S.age)return null;if(S.age<18)return{minor:true};
+  const base=10*S.w+6.25*S.h-5*S.age,bmr=S.sex==="h"?base+5:S.sex==="d"?base-161:base-78,tdee=bmr*S.act;let k=tdee;
+  if(S.goal==="perdre"){k=tdee-Math.min(500,tdee*.2);k=Math.max(k,bmr,S.sex==="h"?1500:1200)}else if(S.goal==="muscul")k=tdee+250;
+  const share=S.meals===2?.65:.35;return{kcal:Math.round(k/10)*10,prot:Math.round(({perdre:1.4,muscul:1.8}[S.goal]||1)*S.w),meal:k*share/S.meals,share}}
+function fit(r){const T=target();if(!T||T.minor)return 1;return Math.round(Math.min(1.6,Math.max(.75,T.meal/nutri(r).k))*20)/20}
+const mult=(r,P)=>P-1+fit(r);
+const fmtK=n=>Math.round(n).toLocaleString("ca-ES");
+
+const R=[
+{id:"mactony",n:"Macarrons amb tomàquet i tonyina",t:20,q:{pasta:100,tritu:120,tonyina:50,ceba:40,formatge:15},s:[["Posa a bullir aigua amb sal i cou-hi la pasta el temps que indiqui el paquet.",10],["Mentrestant, sofregeix la ceba picada amb un raig d'oli a foc mitjà.",6],["Afegeix el tomàquet triturat i deixa'l coure fins que espesseixi.",8],["Escorre la pasta i barreja-la amb la salsa i la tonyina escorreguda."],["Serveix amb formatge ratllat per sobre."]]},
+{id:"cubana",n:"Arròs a la cubana",t:25,q:{arros:80,tritu:100,ous:1,all:3},s:[["Cou l'arròs en aigua bullent amb sal.",16],["Fes la salsa: daura l'all laminat amb oli i afegeix-hi el tomàquet triturat, a foc baix.",10],["Escorre l'arròs i emmotlla'l en un bol per servir-lo."],["Fregeix un ou per persona amb l'oli ben calent.",3],["Serveix l'arròs amb la salsa i l'ou al costat."]]},
+{id:"truita",n:"Truita de patates",t:35,q:{patata:200,ous:2,ceba:50},s:[["Pela les patates i talla-les a làmines fines; la ceba, a tires."],["Confita-les en una paella amb força oli a foc mitjà-baix fins que estiguin toves.",18],["Escorre l'oli, barreja-les amb els ous batuts i sal i deixa-ho reposar.",5],["Qualla la truita per una banda, gira-la amb l'ajuda d'un plat i acaba-la per l'altra.",5]]},
+{id:"pollforn",n:"Pollastre al forn amb patates",t:55,e:"forn",q:{cuixa:300,patata:200,ceba:60,llimona:30},s:[["Escalfa el forn a 200 °C."],["Talla les patates a rodanxes i la ceba a tires i posa-les a la safata amb oli i sal."],["Col·loca-hi les cuixes salpebrades al damunt i rega-ho amb el suc de la llimona."],["Enforna fins que el pollastre estigui ben daurat; gira'l a mitja cocció.",45]]},
+{id:"llenties",n:"Llenties estofades",t:30,q:{llent:270,pastanaga:60,ceba:50,tritu:60,patata:100},s:[["Pica la ceba i la pastanaga i sofregeix-les amb oli.",6],["Afegeix el tomàquet i la patata a daus i cobreix-ho amb aigua."],["Cou-ho fins que la patata estigui tendra.",15],["Afegeix les llenties esbandides, rectifica de sal i deixa-ho uns minuts més.",5]]},
+{id:"cigrespi",n:"Cigrons amb espinacs",t:15,q:{cigr:200,espinac:100,all:5,tritu:50},s:[["Daura l'all laminat amb oli i una mica de comí o pebre vermell.",2],["Afegeix els espinacs i deixa'ls reduir.",3],["Incorpora el tomàquet i els cigrons esbandits i escalfa-ho tot.",6],["Rectifica de sal i serveix."]]},
+{id:"pitamanida",n:"Pollastre a la planxa amb amanida",t:15,q:{pit:170,amanida:60,tomat:100},s:[["Salpebra els filets de pollastre."],["Cou-los a la planxa ben calenta amb un fil d'oli.",8],["Mentrestant, prepara l'amanida amb l'enciam i el tomàquet tallat."],["Amaneix amb oli, sal i vinagre i serveix-ho amb el pollastre."]]},
+{id:"bolonyesa",n:"Espaguetis a la bolonyesa",t:30,q:{pasta:100,picada:110,tritu:120,ceba:40,pastanaga:40},s:[["Sofregeix la ceba i la pastanaga picades amb oli.",6],["Afegeix la carn picada i cou-la fins que perdi el color rosat.",6],["Incorpora el tomàquet i deixa-ho coure a foc baix.",15],["Mentrestant, bull la pasta en aigua amb sal.",10],["Barreja la pasta amb la salsa i serveix."]]},
+{id:"llucforn",n:"Lluç al forn amb patates",t:40,e:"forn",q:{lluc:150,patata:200,ceba:40,llimona:20},s:[["Escalfa el forn a 200 °C i descongela el lluç si cal."],["Fes un llit de patata i ceba a rodanxes fines amb oli i sal i enforna-ho.",20],["Posa-hi el lluç al damunt amb llimona i un raig d'oli."],["Torna-ho al forn fins que el peix estigui fet.",12]]},
+{id:"salmoair",n:"Salmó a la fregidora d'aire amb bròquil",t:15,e:"fregidora",q:{salmo:125,broquil:150,llimona:20},s:[["Talla el bròquil en floretes i amaneix-lo amb oli i sal."],["Posa el salmó i el bròquil a la cistella de la fregidora d'aire."],["Cou-ho a 190 °C.",12],["Serveix amb un raig de llimona."]]},
+{id:"cremacarb",n:"Crema de carbassa",t:30,q:{carbassa:250,patata:80,ceba:50,brou:200},s:[["Pela i talla a daus la carbassa, la patata i la ceba."],["Ofega la ceba amb oli uns minuts.",4],["Afegeix la resta de verdures i el brou i cou-ho fins que estigui tou.",20],["Tritura-ho fins que quedi fi i rectifica de sal."]]},
+{id:"cremacarbasso",n:"Crema de carbassó",t:25,q:{carbasso:250,patata:80,ceba:50,formatge:15},s:[["Talla el carbassó, la patata i la ceba a trossos."],["Ofega la ceba amb oli i afegeix-hi la resta amb aigua just per cobrir."],["Cou-ho fins que tot estigui tendre.",18],["Tritura-ho amb el formatge fins que quedi cremós."]]},
+{id:"fajites",n:"Fajites de pollastre",t:20,q:{pit:140,pebrot:0.7,ceba:50,tortill:2},s:[["Talla el pollastre, el pebrot i la ceba a tires."],["Saltateja les verdures a foc fort amb oli.",5],["Afegeix el pollastre amb comí, pebre vermell i sal i cou-ho.",7],["Escalfa les tortilles i farceix-les."]]},
+{id:"arrosgamba",n:"Arròs amb gambes i pèsols",t:35,q:{arros:80,gamba:80,pebrot:0.33,tritu:50,pesols:40,brou:250},s:[["Saltateja les gambes amb oli i reserva-les.",2],["A la mateixa paella, sofregeix el pebrot picat i el tomàquet.",6],["Afegeix l'arròs, remena'l i aboca-hi el brou calent."],["Cou-ho a foc mitjà sense remenar; afegeix els pèsols a mitja cocció.",18],["Torna-hi les gambes i deixa-ho reposar abans de servir.",3]]},
+{id:"francesa",n:"Truita francesa amb amanida",t:10,q:{ous:2,amanida:60,tomat:100},s:[["Bat els ous amb una mica de sal."],["Qualla la truita en una paella petita amb oli i plega-la.",3],["Serveix-la amb l'amanida d'enciam i tomàquet."]]},
+{id:"pastaxamp",n:"Pasta amb xampinyons i nata",t:20,q:{pasta:100,xamp:100,nata:50,ceba:30,formatge:15},s:[["Bull la pasta en aigua amb sal.",10],["Sofregeix la ceba i els xampinyons laminats.",8],["Afegeix la nata i deixa-la reduir un parell de minuts.",2],["Barreja-ho amb la pasta i el formatge."]]},
+{id:"mongverda",n:"Mongeta verda amb patata",t:25,q:{mongv:200,patata:150,all:5},s:[["Bull la patata a trossos en aigua amb sal.",8],["Afegeix la mongeta verda i cou-ho tot junt.",10],["Escorre-ho bé."],["Daura l'all laminat amb oli i aboca-ho per sobre.",2]]},
+{id:"hamburguesa",n:"Hamburgueses casolanes amb amanida",t:20,q:{picada:150,ceba:30,ous:0.25,amanida:50,tomat:80},s:[["Barreja la carn amb la ceba ben picada, l'ou batut, sal i pebre."],["Forma les hamburgueses i aixafa-les una mica."],["Cou-les a la planxa per les dues bandes.",8],["Serveix-les amb amanida."]]},
+{id:"currycigr",n:"Curri de cigrons amb arròs",t:25,q:{cigr:150,coco:100,espinac:60,arros:70,ceba:40},s:[["Posa a coure l'arròs.",16],["Sofregeix la ceba amb oli i una cullerada de curri.",5],["Afegeix els cigrons i la llet de coco i deixa-ho coure.",8],["Incorpora els espinacs fins que s'estovin i serveix-ho amb l'arròs."]]},
+{id:"cuscus",n:"Cuscús amb verdures i cigrons",t:20,q:{cusc:80,carbasso:120,pastanaga:60,pebrot:0.33,cigr:80},s:[["Talla les verdures a daus petits i saltateja-les amb oli.",8],["Afegeix els cigrons i espècies (comí, pebre vermell).",2],["Hidrata el cuscús, tapat, amb el mateix volum d'aigua bullent amb sal.",5],["Esponja'l amb una forquilla i barreja'l amb les verdures."]]},
+{id:"pollxamp",n:"Pollastre amb xampinyons i arròs",t:25,q:{pit:150,xamp:100,nata:50,ceba:40,arros:70},s:[["Posa a coure l'arròs.",16],["Daura el pollastre a daus amb oli i reserva'l.",5],["Sofregeix la ceba i els xampinyons.",6],["Torna-hi el pollastre, afegeix-hi la nata i deixa-ho espessir.",3],["Serveix-ho amb l'arròs."]]},
+{id:"mongblanques",n:"Mongetes blanques amb verdures",t:20,q:{mong:200,pastanaga:50,pebrot:0.33,ceba:40},s:[["Pica la ceba, el pebrot i la pastanaga."],["Sofregeix-ho tot amb oli a foc mitjà.",10],["Afegeix les mongetes esbandides amb un raig d'aigua i escalfa-ho.",5],["Rectifica de sal i serveix."]]},
+{id:"ousplat",n:"Ous al plat amb pèsols",t:20,q:{ous:2,pesols:100,tritu:100,ceba:30},s:[["Sofregeix la ceba i afegeix-hi el tomàquet.",6],["Incorpora els pèsols i cou-ho uns minuts.",5],["Fes uns forats a la salsa i casca-hi els ous."],["Tapa-ho i cou-ho fins que la clara estigui quallada.",5]]},
+{id:"llompebrot",n:"Llom amb pebrots i patates",t:25,q:{llom:150,pebrot:0.5,patata:150},s:[["Talla les patates a daus i fes-les a la paella amb oli.",15],["Saltateja els pebrots a tires.",6],["Cou els filets de llom a la planxa.",4],["Serveix-ho tot junt."]]},
+{id:"tofu",n:"Tofu saltat amb verdures i arròs",t:20,q:{tofu:150,broquil:100,pastanaga:50,arros:70},s:[["Posa a coure l'arròs.",16],["Talla el tofu a daus i daura'l amb oli.",6],["Afegeix el bròquil i la pastanaga tallats i saltateja-ho.",6],["Amaneix-ho amb salsa de soja si en tens i serveix-ho amb l'arròs."]]},
+{id:"amanidacigr",n:"Amanida de cigrons i tonyina",t:15,q:{cigr:120,tonyina:50,tomat:100,ceba:20,ous:1},s:[["Bull l'ou i refreda'l en aigua freda.",10],["Esbandeix els cigrons i talla el tomàquet i la ceba."],["Barreja-ho tot amb la tonyina i l'ou a trossos."],["Amaneix amb oli, vinagre i sal."]]},
+{id:"mandong",n:"Mandonguilles amb tomàquet i arròs",t:40,q:{picada:130,tritu:120,ceba:40,ous:0.25,arros:60},s:[["Barreja la carn amb l'ou, all picat, sal i pebre i forma boletes."],["Daura-les a la cassola amb oli i reserva-les.",6],["Sofregeix la ceba, afegeix-hi el tomàquet i torna-hi les mandonguilles.",20],["Mentrestant, cou l'arròs i serveix-ho tot junt.",16]]},
+{id:"carbfarcit",n:"Carbassó farcit gratinat",t:35,e:"forn",q:{carbasso:250,ceba:40,tritu:60,formatge:30},s:[["Escalfa el forn a 200 °C. Parteix els carbassons per la meitat i buida'ls."],["Sofregeix la ceba amb la polpa picada i el tomàquet.",8],["Farceix els carbassons i cobreix-los de formatge."],["Gratina'ls fins que estiguin tendres.",20]]},
+{id:"quesadilla",n:"Quesadilles de pollastre i pebrot",t:15,q:{pit:100,pebrot:0.33,tortill:2,formatge:40},s:[["Cou el pollastre a tires amb el pebrot.",8],["Reparteix-ho sobre una tortilla amb formatge i tapa-ho amb una altra."],["Daura-la a la paella per les dues bandes.",4],["Talla-la a triangles."]]}];
+
+// tàper: [dies a la nevera, es pot congelar, consell]; NO_TP: plats que no van bé en tàper
+const TP={mactony:[3,0,"Guarda-hi una mica més de salsa: la pasta l'absorbeix i així no queda seca."],
+truita:[3,0,"Està bona freda o temperada; si l'escalfes, només uns segons al micro."],
+pollforn:[3,1,"Posa les patates sota el pollastre perquè agafin el suc. Escalfa-ho tapat."],
+llenties:[4,1,"Ideal per a tàper: l'endemà són més bones. Afegeix un raig d'aigua en escalfar."],
+cigrespi:[4,1,"Aguanta molt bé. Escalfa-ho remenant a mitja cocció."],
+pitamanida:[3,0,"Porta l'amanida en un tàper a part i amaneix-la en el moment."],
+bolonyesa:[3,1,"Congela la salsa en racions i bull la pasta el dia que la mengis, o guarda-la ja barrejada amb salsa abundant."],
+llucforn:[2,0,"El peix és millor menjar-lo els dos primers dies."],
+salmoair:[2,0,"Menja'l els dos primers dies. Escalfa'l poc perquè no s'assequi."],
+cremacarb:[4,1,"Perfecta per congelar en racions. Agita-la abans d'escalfar."],
+cremacarbasso:[3,1,"Es congela bé. Si queda espessa, afegeix-hi un raig de llet o aigua."],
+fajites:[3,1,"Guarda el farcit en un tàper i les tortilles a part; munta-les en el moment."],
+arrosgamba:[2,0,"Arròs amb marisc: menja'l en dos dies. Escalfa'l amb un raig de brou."],
+pastaxamp:[3,0,"Afegeix un raig de llet en escalfar perquè la salsa torni a quedar cremosa."],
+mongverda:[3,0,"Guarda l'all daurat a part i posa'l en escalfar, que quedi cruixent."],
+hamburguesa:[3,1,"Les hamburgueses es congelen bé; l'amanida, en un tàper a part."],
+currycigr:[4,1,"Ideal per a tàper i per congelar. L'arròs, millor en un compartiment a part."],
+cuscus:[4,1,"Està bo fred, com una amanida, o escalfat amb un raig d'aigua."],
+pollxamp:[3,1,"Escalfa-ho tapat i amb un raig d'aigua perquè la salsa no s'espesseixi massa."],
+mongblanques:[4,1,"Aguanta molt bé; com tots els guisats, l'endemà és millor."],
+llompebrot:[3,0,"Escalfa el llom poc perquè no quedi sec."],
+tofu:[4,0,"Bo fred o calent. Guarda la salsa de soja a part."],
+amanidacigr:[3,0,"Amaneix-la el dia que la mengis i porta l'oli en un pot petit."],
+mandong:[4,1,"De les millors receptes per a tàper: es congelen perfectes amb la salsa."],
+carbfarcit:[3,1,"Escalfa'l al micro tapat o al forn uns minuts."],
+quesadilla:[3,1,"Escalfa-les a la paella perquè tornin a quedar cruixents."]};
+const NO_TP=["cubana","francesa","ousplat"];
+for(const r of R){const t=TP[r.id];if(t){r.k=t[0];r.z=!!t[1];r.tip=t[2]}if(NO_TP.includes(r.id))r.notp=true}
+const keepD=r=>r.k||3;
+const ALLERGY=[["g","Gluten"],["l","Lactosa"],["o","Ou"],["p","Peix"],["m","Marisc"],["s","Soja"],["k","Porc"],["f","Fruits secs"]];
+const DIET={tot:["Ho menjo tot",""],veg:["Vegetarià","cpm"],vegan:["Vegà","cpmol"]};
+const DAYS=["Dilluns","Dimarts","Dimecres","Dijous","Divendres","Dissabte","Diumenge"];
+const PANTRY="oli, sal, pebre, espècies i vinagre";
+const defaults=()=>({store:"mercadona",budget:50,people:2,meals:2,diet:"tot",allergy:[],oven:true,air:false,maxT:0,plan:null,checked:{},have:[],prices:{},mine:[],fridge:[],ts:0,tp:true,tpDays:2,tpWhich:"dinar",quickDin:20,goal:null,sex:"x",age:null,h:null,w:null,act:1.375,goalNote:""});
+const K="cistella-v1";
+let S=defaults();
+try{const o=JSON.parse(localStorage.getItem(K));if(o&&typeof o==="object")S=Object.assign(defaults(),o)}catch(e){}
+
+/* ---------- desat ---------- */
+let ref=null,busy=false,again=false,tm=null;
+function save(){S.ts=Date.now();try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(tm);tm=setTimeout(push,700)}
+async function push(){if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set({v:JSON.stringify(S),ts:S.ts})}catch(e){}busy=false;if(again){again=false;push()}}
+
+/* ---------- preus i costos ---------- */
+const factor=()=>(STORES[S.store]||STORES.mercadona)[1];
+const price=k=>{const o=S.prices[S.store+":"+k];return typeof o==="number"?o:Math.round(I[k].p*factor()*100)/100};
+const has=k=>S.have.includes(k);
+const packCost=(k,q)=>q<=0||has(k)?0:Math.ceil(q/I[k].pk-1e-9)*price(k);
+const allR=()=>R.concat(S.mine.filter(m=>m.plan));
+const byId=id=>R.find(r=>r.id===id)||S.mine.find(r=>r.id===id);
+const rflags=r=>Object.keys(r.q).map(k=>I[k]?I[k].f:"").join("");
+function excluded(){return S.allergy.join("")+DIET[S.diet][1]}
+function eligible(r){const ex=excluded(),f=rflags(r);for(const c of f)if(ex.includes(c))return false;if(r.e==="forn"&&!S.oven)return false;if(r.e==="fregidora"&&!S.air)return false;if(S.maxT&&r.t>S.maxT)return false;return true}
+const portion=r=>Object.entries(r.q).reduce((a,[k,q])=>a+(I[k]?q/I[k].pk*price(k):0),0);
+function addNeed(n,r,P,sign=1){const m=mult(r,P);for(const k in r.q)if(I[k])n[k]=(n[k]||0)+sign*r.q[k]*m}
+const costNeed=n=>Object.keys(n).reduce((a,k)=>a+packCost(k,n[k]),0);
+function marg(n,r,P){let d=0;const m=mult(r,P);for(const k in r.q){if(!I[k])continue;const b=n[k]||0;d+=packCost(k,b+r.q[k]*m)-packCost(k,b)}return d}
+function planNeed(){const n={};if(!S.plan)return n;for(const id of S.plan.slots){const r=id&&byId(id);if(r)addNeed(n,r,S.plan.people)}return n}
+
+const sesOf=day=>S.tpDays===2&&day>2?2:-1;
+const isDin=(idx,m)=>(m||S.meals)===2&&idx%2===1;
+const isTp=(idx,m)=>S.tp&&((m||S.meals)===1||S.tpWhich==="tot"||!isDin(idx,m));
+const quickOk=(r,idx,m)=>!(isDin(idx,m)&&S.quickDin&&r.t>S.quickDin);
+const slotOk=(r,idx,m)=>quickOk(r,idx,m)&&!(isTp(idx,m)&&r.notp);
+const sesLim=()=>S.meals===2&&S.tpWhich==="dinar"?(S.tpDays===2?2:3):(S.tpDays===2?3:4);
+const SES_NAME={"-1":"Diumenge","2":"Dimecres al vespre"};
+function storeOf(r,day){const diff=day-sesOf(day);return diff<=keepD(r)?"nevera":r.z?"congelador":"fresc"}
+function sessions(){const pl=S.plan,out={};if(!pl)return[];
+  pl.slots.forEach((id,idx)=>{const r=id&&byId(id);if(!r||!isTp(idx,pl.meals))return;const day=Math.floor(idx/pl.meals),sd=sesOf(day),o=out[sd]||(out[sd]={d:sd,items:{}});
+    const it=o.items[id]||(o.items[id]={r,slots:[],M:0});it.slots.push({idx,day,st:storeOf(r,day)});it.M+=mult(r,pl.people)});
+  return Object.values(out).sort((a,b)=>a.d-b.d).map(o=>({...o,items:Object.values(o.items).sort((a,b)=>b.r.t-a.r.t)}))}
+function generate(){
+  const C=allR().filter(eligible);
+  if(C.length<4){toast("Amb aquests filtres queden massa poques receptes. Afluixa'n algun.");return false}
+  const slots=7*S.meals,P=S.people,maxRep=S.tp?5:Math.max(2,Math.ceil(slots/C.length)+1);
+  const T=target(),pen={};for(const r of C){let x=0;if(T&&!T.minor){const n=nutri(r);x+=Math.abs(n.k*fit(r)-T.meal)/200;if(S.goal==="perdre"||S.goal==="muscul")x-=n.p/n.k*100*(S.goal==="muscul"?.75:.55)}if(S.goal==="sa"||S.goal==="perdre")x-=vegG(r)/100*.4;pen[r.id]=x}
+  let best=null,bs=-Infinity;
+  for(const pw of [1,.4,0]){if(bs>=1000)break;
+  for(let a=0;a<300;a++){
+    const need={},cnt={},cntD={},pick=[],ses={};
+    for(let s=0;s<slots;s++){
+      const prev=pick[s-1],prevDay=pick[s-S.meals],day=Math.floor(s/S.meals),sd=sesOf(day),sc=ses[sd]||(ses[sd]={});let opts=[];
+      const tpS=isTp(s);let pool=C.filter(r=>slotOk(r,s));if(pool.length<3)pool=C.filter(r=>quickOk(r,s));if(pool.length<2)pool=C;
+      for(const r of pool){const c=cnt[r.id]||0,cd=cntD[r.id]||0;if(c>=maxRep||r.id===prev||(!tpS&&S.tp&&cd>=2))continue;let x;
+        if(tpS){const inS=sc[r.id]||0,diff=day-sd;x=c*.3+(inS===0&&c>0?1.4:0)+(diff>keepD(r)?(r.z?.3:3):0)+(inS>=4?2:inS>0?-1.6:Object.keys(sc).length>=sesLim()?5:0)}
+        else x=c*.9+(r.id===prevDay?1.2:0);
+        opts.push([marg(need,r,P)+pen[r.id]*pw+x+Math.random()*2,r])}
+      if(!opts.length)opts=pool.map(r=>[Math.random(),r]);
+      opts.sort((x,y)=>x[0]-y[0]);
+      const r=opts[Math.floor(Math.random()*Math.min(3,opts.length))][1];
+      addNeed(need,r,P);cnt[r.id]=(cnt[r.id]||0)+1;if(tpS)sc[r.id]=(sc[r.id]||0)+1;else cntD[r.id]=(cntD[r.id]||0)+1;pick.push(r.id)}
+    const cost=costNeed(need),d=Object.keys(cnt).length,ps=pick.reduce((a,id)=>a+pen[id],0);
+    const over=S.tp?Object.values(ses).reduce((a,o)=>a+Math.max(0,Object.keys(o).length-sesLim()),0):0;
+    const sc=cost<=S.budget?1000+d*(S.tp?2:10)-over*8-cost*.3-ps*.5:-cost;
+    if(sc>bs){bs=sc;best=pick}}}
+  S.plan={slots:best,meals:S.meals,people:S.people,at:Date.now()};S.checked={};save();return true}
+
+function listData(){
+  const n=planNeed(),rows=[];
+  for(const k in n){if(n[k]<=0)continue;const it=I[k],packs=Math.ceil(n[k]/it.pk-1e-9);rows.push({k,it,q:n[k],packs,cost:has(k)?0:packs*price(k),have:has(k)})}
+  const total=rows.reduce((a,r)=>a+r.cost,0);return{rows,total}}
+
+/* ---------- format ---------- */
+const FR={.25:"¼",.5:"½",.75:"¾"};
+function fq(q,u){if(u==="u"){const x=q>=2?Math.round(q):Math.max(.5,Math.round(q*2)/2),w=Math.floor(x),f=Math.round((x-w)*100)/100;return((w||!FR[f]?w:"")+(FR[f]||""))+" u"}
+  const L=u==="ml"?"l":"kg";if(q>=1000)return(Math.round(q/100)/10).toLocaleString("ca-ES")+" "+L;return Math.max(5,Math.round(q/5)*5)+" "+u}
+const pk=it=>it.u==="u"?it.pk+" u":fq(it.pk,it.u);
+
+/* ---------- vistes ---------- */
+const VIEWS=["setmana","llista","nevera","receptes","ajustos"];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:"setmana"};
+const ICON_SWAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>';
+const ICON_X='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+let canAsk=false,dbOn=false,instEv=null;
+
+function settingsForm(first){
+  const st=Object.entries(STORES).map(([k,v])=>`<option value="${k}"${S.store===k?" selected":""}>${esc(v[0])}</option>`).join("");
+  const ppl=[1,2,3,4,5,6,7,8].map(n=>`<option value="${n}"${S.people===n?" selected":""}>${n} ${n===1?"persona":"persones"}</option>`).join("");
+  const radio=(name,opts,cur)=>opts.map(([v,l])=>`<label class="chip"><input type="radio" name="${name}" value="${v}"${String(cur)===String(v)?" checked":""}>${l}</label>`).join("");
+  const gl=S.goal||"",opt=(arr,cur)=>arr.map(([v,l])=>`<option value="${v}"${String(cur)===String(v)?" selected":""}>${l}</option>`).join("");
+  return `<form class="form" id="setf">
+  <fieldset><legend>Quin és el teu objectiu?</legend><div class="chips">${GOALS.map(([v,l],i)=>`<label class="chip"><input type="radio" name="goal" value="${v}"${gl===v?" checked":""}${i?"":" required"}>${l}</label>`).join("")}</div></fieldset>
+  <fieldset><legend>Les teves dades</legend><div class="fgrid">
+    <label class="field"><span>Alçada (cm)</span><input type="number" name="h" min="120" max="230" step="1" inputmode="numeric" value="${esc(S.h??"")}" required></label>
+    <label class="field"><span>Pes (kg)</span><input type="number" name="w" min="30" max="300" step="0.1" inputmode="decimal" value="${esc(S.w??"")}" required></label>
+    <label class="field"><span>Edat</span><input type="number" name="age" min="12" max="100" step="1" inputmode="numeric" value="${esc(S.age??"")}" required></label>
+    <label class="field"><span>Sexe</span><select name="sex">${opt([["d","Dona"],["h","Home"],["x","Prefereixo no dir-ho"]],S.sex)}</select></label>
+  </div><label class="field"><span>Activitat física</span><select name="act">${opt(ACTS,S.act)}</select></label>
+  <span class="mut small">Amb això calculo les calories i la proteïna que et convenen i ajusto la mida de la teva ració. Si sou més d'una persona, la resta tindran racions estàndard. Són càlculs orientatius i no substitueixen el consell d'un professional de la salut.</span></fieldset>
+  <div class="fgrid">
+    <label class="field"><span>Supermercat</span><select name="store">${st}</select></label>
+    <label class="field"><span>Pressupost setmanal (€)</span><input type="number" name="budget" min="10" max="1000" step="1" value="${esc(S.budget)}" required></label>
+    <label class="field"><span>Per a quantes persones</span><select name="people">${ppl}</select></label>
+  </div>
+  <fieldset><legend>Quins àpats et planifico</legend><div class="chips">${radio("meals",[[2,"Dinar i sopar"],[1,"Només un àpat al dia"]],S.meals)}</div></fieldset>
+  <fieldset><legend>Alimentació</legend><div class="chips">${radio("diet",Object.entries(DIET).map(([k,v])=>[k,v[0]]),S.diet)}</div></fieldset>
+  <fieldset><legend>Al·lèrgies o coses que no menges</legend><div class="chips">${ALLERGY.map(([c,l])=>`<label class="chip"><input type="checkbox" name="allergy" value="${c}"${S.allergy.includes(c)?" checked":""}>${l}</label>`).join("")}</div><span class="mut small">Es filtren del tot: cap recepta amb aquests ingredients entrarà al pla.</span></fieldset>
+  <fieldset><legend>Com cuines?</legend><div class="chips"><label class="chip"><input type="checkbox" name="tp"${S.tp?" checked":""}>Faig tàpers (cuino per a diversos dies)</label></div>
+  <div class="chips">${radio("tpWhich",[["dinar","Tàpers per dinar, sopars a casa"],["tot","Tàpers per dinar i sopar"]],S.tpWhich)}</div>
+  <div class="chips">${radio("tpDays",[[2,"Cuino diumenge i dimecres"],[1,"Cuino només diumenge"]],S.tpDays)}</div><span class="mut small">Amb tàpers, et faig poques receptes en quantitat, triades perquè aguantin bé, i et dic què va a la nevera i què al congelador.</span></fieldset>
+  <fieldset><legend>Sopars</legend><div class="chips">${radio("quickDin",[[15,"Ràpids: màx. 15 min"],[20,"Màx. 20 min"],[30,"Màx. 30 min"],[0,"Sense límit"]],S.quickDin)}</div><span class="mut small">Per quan arribes de la feina o del gimnàs. Només s'aplica si planifico dinar i sopar.</span></fieldset>
+  <fieldset><legend>Estris i temps màxim de qualsevol plat</legend><div class="chips"><label class="chip"><input type="checkbox" name="oven"${S.oven?" checked":""}>Tinc forn</label><label class="chip"><input type="checkbox" name="air"${S.air?" checked":""}>Tinc fregidora d'aire</label></div>
+  <div class="chips">${radio("maxT",[[0,"Sense límit de temps"],[20,"Màx. 20 min"],[30,"Màx. 30 min"],[45,"Màx. 45 min"]],S.maxT)}</div></fieldset>
+  <div class="row2"><button class="btn big" type="submit">${first?"Crea la meva setmana":"Desa i torna a fer la setmana"}</button><span class="mut small">Comptem que a casa ja tens ${PANTRY}.</span></div>
+  </form>`}
+
+function vWeek(){
+  if(!S.plan)return `<h1>Menja bé tota la setmana sense passar-te del pressupost</h1><p class="mut" style="max-width:60ch">Digues quin objectiu tens, on compres i quant vols gastar. Cistella et prepara els menús de la setmana, ajustats a tu, i la llista de la compra amb preus perquè no et passis.</p><div class="card">${settingsForm(true)}</div>`;
+  const {total}=listData(),pl=S.plan,b=S.budget,over=total>b,pct=Math.min(100,total/b*100),serv=pl.slots.filter(Boolean).length*pl.people;
+  const labels=pl.meals===2?["Dinar","Sopar"]:["Àpat"],T=target(),okT=T&&!T.minor;let wk=0,wp=0;
+  const days=DAYS.map((d,i)=>{let dc=0,dk=0,dp=0;const meals=labels.map((l,j)=>{const idx=i*pl.meals+j,r=byId(pl.slots[idx]);
+      if(r){dc+=portion(r)*mult(r,pl.people);const n=nutri(r),f=fit(r);dk+=n.k*f;dp+=n.p*f}
+      const tpS=isTp(idx,pl.meals),st=r&&tpS?storeOf(r,i):"",stx=st==="nevera"?`Tàper de ${SES_NAME[sesOf(i)].toLowerCase()} · nevera`:st==="congelador"?`Tàper del congelador: passa'l a la nevera la nit abans`:st==="fresc"?"Millor cuinar-lo el mateix dia":"";
+      return `<div class="meal"><div><div class="lab">${l}</div>${r?`<button class="rn" data-a="open" data-id="${esc(r.id)}">${esc(r.n)}</button><div class="meta">${tpS?stx:`${isDin(idx,pl.meals)&&S.quickDin&&r.t<=S.quickDin?"Sopar ràpid · ":""}${r.t} min · ${money(portion(r))}/ració`}</div>`:`<div class="out">Menjo fora o sobres</div>`}</div><button class="ico" data-a="swap" data-i="${idx}" aria-label="Canvia el ${l.toLowerCase()} de ${d}" title="Canvia">${ICON_SWAP}</button></div>`}).join("");
+    wk+=dk;wp+=dp;
+    return `<article class="day"><h3>${d}<span>${money(dc)}</span></h3>${okT?`<div class="meta" style="margin-bottom:4px">La teva ració: ${fmtK(dk)} kcal · ${Math.round(dp)} g proteïna</div>`:""}${meals}</article>`}).join("");
+  const gname=(GOALS.find(g=>g[0]===S.goal)||[])[1];
+  const goalBox=!S.goal?`<div class="card" style="margin-bottom:22px"><h2>Digues-me el teu objectiu</h2><p class="mut">Amb la teva alçada, el teu pes i el que vols aconseguir, adaptaré els plats i la mida de la teva ració.</p><a class="btn" href="#ajustos">Afegeix el meu objectiu</a></div>`
+   :`<div class="card goal" style="margin-bottom:22px"><div><div class="mut small">El teu objectiu</div><h2 style="margin:0">${esc(gname)}</h2></div>${okT?`<div class="fact">Objectiu diari<b>${fmtK(T.kcal)} kcal</b></div><div class="fact">${pl.meals===2?"Dinar i sopar":"Àpat principal"}, mitjana<b>${fmtK(wk/7)} kcal</b></div><div class="fact">Proteïna d'aquests àpats<b>${Math.round(wp/7)} g <small class="mut">de ${T.prot} g/dia</small></b></div><p class="mut small" style="margin:0;grid-column:1/-1">Per a la resta del dia (esmorzar i berenar) et queden unes ${fmtK(Math.max(0,T.kcal-wk/7))} kcal. Si un plat et queda curt, acompanya'l amb pa, fruita o iogurt.</p>`:""}${S.goalNote?`<p class="warn" style="grid-column:1/-1;margin:0">${esc(S.goalNote)}</p>`:""}</div>`;
+  const C=allR().filter(eligible);let floor="";
+  if(over)floor=`<p class="warn">Aquesta és la setmana més barata que he trobat amb els teus filtres i passa de ${money(b)}. Puja una mica el pressupost, treu algun àpat (botó de canviar → «Menjo fora») o afluixa algun filtre.</p>`;
+  const SH=["Dl","Dt","Dc","Dj","Dv","Ds","Dg"],ml=pl.meals===2?["dinar","sopar"]:[""];
+  const cookPlan=S.tp?`<section style="margin:0 0 22px"><h2>Pla de cuina</h2><div class="sess">${sessions().map(se=>{const n=se.items.reduce((a,it)=>a+it.slots.length,0)*pl.people,tt=se.items.reduce((a,it)=>a+it.r.t,0);
+    return `<div class="card"><h3>${SES_NAME[se.d]}</h3><div class="meta" style="margin-bottom:8px">${se.items.length} receptes · ${n} tàpers · unes ${Math.max(1,Math.round(tt*.65/15)/4).toLocaleString("ca-ES")} h de cuina</div>${se.items.map(it=>{const fr=it.slots.filter(x=>x.st==="congelador").length;
+      return `<div class="batch"><div><b>${esc(it.r.n)}</b><div class="meta" style="white-space:normal">${it.slots.length*pl.people} ${it.slots.length*pl.people===1?"tàper":"tàpers"} · ${it.slots.map(x=>SH[x.day]+(ml[x.idx%pl.meals]?" "+ml[x.idx%pl.meals]:"")).join(", ")}${fr?` · ${fr*pl.people} al congelador`:""}</div></div><button class="btn ghost" data-a="cook" data-id="${esc(it.r.id)}" data-m="${it.M}" data-n="${it.slots.length*pl.people}">Cuina'l</button></div>`}).join("")}
+      <p class="mut small" style="margin:10px 0 0">Comença pel que triga més (el primer de la llista) i, mentre es cou, avança la resta.</p></div>`}).join("")}</div></section>`:"";
+  return `${goalBox}<section class="hero"><div class="card">
+    <div class="mut">Llista de la compra · ${esc(STORES[S.store][0])} · ${pl.people} ${pl.people===1?"persona":"persones"}</div>
+    <div class="tot">${money(total)} <small>de ${money(b)}</small></div>
+    <div class="meter${over?" over":""}" role="meter" aria-valuemin="0" aria-valuemax="${b}" aria-valuenow="${total.toFixed(2)}" aria-label="Despesa sobre el pressupost"><i style="width:${pct}%"></i></div>
+    <div class="${over?"":"mut"}">${over?`Et passes ${money(total-b)}`:`Et sobren ${money(b-total)}`}</div>${floor}
+  </div><div class="card" style="display:grid;gap:14px;align-content:space-between">
+    <div class="facts"><div class="fact">Per ració<b>${money(serv?total/serv:0)}</b></div><div class="fact">Àpats<b>${pl.slots.filter(Boolean).length}</b></div><div class="fact">Receptes diferents<b>${new Set(pl.slots.filter(Boolean)).size}</b></div><div class="fact">Productes<b>${listData().rows.filter(r=>!r.have).length}</b></div></div>
+    <div class="row2"><a class="btn" href="#llista">Veure la llista</a><button class="btn ghost" data-a="regen">Fes-me una altra setmana</button></div>
+  </div></section>
+  ${cookPlan}<div class="days">${days}</div>
+  <p class="mut small" style="margin-top:18px">Preus orientatius per a ${esc(STORES[S.store][0])}. Si al súper un producte val diferent, toca'n el preu a la llista i tot es recalcula. ${C.length} receptes encaixen amb els teus filtres.</p>`}
+
+function vList(){
+  if(!S.plan)return empty("Encara no tens cap setmana feta.","Crea la setmana","#setmana");
+  const {rows,total}=listData(),buy=rows.filter(r=>!r.have),got=buy.filter(r=>S.checked[r.k]).length;
+  const row=r=>`<div class="item${S.checked[r.k]?" done":""}"><input type="checkbox" data-a="check" data-k="${r.k}" aria-label="${esc(r.it.n)} al carro"${S.checked[r.k]?" checked":""}><div><div class="nm">${esc(r.it.n)}</div><div class="meta">${r.packs} × ${pk(r.it)} · en fas servir ${fq(r.q,r.it.u)}</div></div><button class="tx" data-a="have" data-k="${r.k}">Ja ho tinc</button><button class="pr${typeof S.prices[S.store+":"+r.k]==="number"?" ed":""}" data-a="price" data-k="${r.k}" aria-label="Preu de ${esc(r.it.n)}: ${money(r.cost)}. Canvia'l">${money(r.cost)}</button></div>`;
+  const groups=SECS.map(s=>{const g=buy.filter(r=>r.it.sec===s);return g.length?`<h3 class="sec">${s}</h3>${g.map(row).join("")}`:""}).join("");
+  const haveRows=rows.filter(r=>r.have);
+  return `<div class="lhead"><div><h1 style="margin:0">Llista de la compra</h1><div class="mut">${esc(STORES[S.store][0])} · ${got} de ${buy.length} al carro</div></div><div class="row2"><button class="btn" data-a="copy">Copia la llista</button><button class="btn ghost" data-a="uncheck">Desmarca-ho tot</button></div></div>
+  <div class="card">${groups||'<p class="mut">No cal comprar res: ja ho tens tot.</p>'}
+  <div class="receipt"><span>Total</span><span>${money(total)}</span></div>
+  <div class="mut small">${total<=S.budget?`Dins del pressupost de ${money(S.budget)}.`:`${money(total-S.budget)} per sobre del pressupost.`} Els preus són per paquet sencer: et sobrarà part d'alguns productes per a la setmana següent.</div></div>
+  ${haveRows.length?`<div class="card" style="margin-top:16px"><h3>Ja ho tens a casa</h3><p class="mut small">No compten al total.</p><div class="chips">${haveRows.map(r=>`<button class="chip sm" data-a="unhave" data-k="${r.k}">${esc(r.it.sn)} · torna a la llista</button>`).join("")}</div></div>`:""}
+  <textarea id="copybox" hidden readonly aria-label="Llista en text"></textarea>`}
+
+function vFridge(){
+  const chips=SECS.map(s=>{const ks=Object.keys(I).filter(k=>I[k].sec===s);return `<div style="margin-bottom:10px"><div class="mut small" style="margin-bottom:6px">${s}</div><div class="chips">${ks.map(k=>`<label class="chip sm"><input type="checkbox" data-a="fr" value="${k}"${S.fridge.includes(k)?" checked":""}>${esc(I[k].sn)}</label>`).join("")}</div></div>`}).join("");
+  return `<h1>Què hi ha a la nevera?</h1><p class="mut" style="max-width:62ch">Marca el que tens i et dic quins plats pots fer. També pots treure aquests productes de la llista de la compra.</p>
+  <div class="card" style="margin-bottom:16px"><h2>Plats que pots fer</h2><div id="fres">${fridgeResults()}</div></div>
+  <div class="card"><div class="lhead" style="margin-bottom:10px"><h2 style="margin:0">El que tinc</h2><div class="row2"><button class="btn" data-a="frhave"${S.fridge.length?"":" disabled"}>No ho compris: treu-ho de la llista</button><button class="btn ghost" data-a="frclear">Buida</button></div></div>${chips}</div>`}
+
+function fridgeResults(){
+  if(!S.fridge.length)return '<p class="mut">Marca a sota el que tens a la nevera.</p>';
+  const f=new Set(S.fridge);
+  const res=allR().concat(S.mine.filter(m=>!m.plan)).filter(eligible).map(r=>{const ks=Object.keys(r.q).filter(k=>I[k]);const hit=ks.filter(k=>f.has(k));return{r,hit:hit.length,miss:ks.filter(k=>!f.has(k)),ratio:ks.length?hit.length/ks.length:0}}).filter(x=>x.hit).sort((a,b)=>b.ratio-a.ratio||a.miss.length-b.miss.length).slice(0,7);
+  if(!res.length)return '<p class="mut">Cap recepta aprofita aquests ingredients. Prova d\'afegir-ne algun altre.</p>';
+  return res.map(x=>`<button class="opt" data-a="open" data-id="${esc(x.r.id)}"><span><b>${esc(x.r.n)}</b><br><span class="meta">${x.miss.length?"Et falta: "+esc(x.miss.map(k=>I[k].sn).join(", ")):"Ho tens tot!"}</span></span><span class="d dn">${Math.round(x.ratio*100)}%</span></button>`).join("")}
+
+function vRecipes(){
+  return `<h1>Receptes</h1>
+  <div class="lhead"><input type="search" id="rq" placeholder="Busca una recepta o un ingredient" aria-label="Busca receptes" style="max-width:420px"><span class="mut small" id="rcount"></span></div>
+  <div class="rgrid" id="rlist"></div>`}
+function fillRecipes(){
+  const box=$("#rlist");if(!box)return;const q=($("#rq")?.value||"").toLowerCase().trim();
+  const list=R.filter(eligible).filter(r=>!q||r.n.toLowerCase().includes(q)||Object.keys(r.q).some(k=>I[k].sn.includes(q)));
+  $("#rcount").textContent=list.length+" receptes que encaixen amb els teus filtres";
+  box.innerHTML=list.map(r=>{const tg=[];const f=rflags(r);if(!/[cpm]/.test(f))tg.push(/[ol]/.test(f)?"Vegetariana":"Vegana");if(r.t<=20)tg.push("Ràpida");if(r.e==="forn")tg.push("Forn");if(r.e==="fregidora")tg.push("Fregidora d'aire");if(r.notp)tg.push("No per a tàper");else if(r.z&&keepD(r)>=4)tg.push("Ideal per a tàper");
+    return `<button class="rc" data-a="open" data-id="${r.id}"><b>${esc(r.n)}</b><span class="meta">${r.t} min · ${money(portion(r))}/ració · ${fmtK(nutri(r).k)} kcal</span><span>${tg.map(t=>`<span class="tag">${t}</span>`).join("")}</span></button>`}).join("")||'<p class="mut">Cap recepta coincideix.</p>'}
+
+function vSettings(){return `<h1>Ajustos</h1><div class="card">${settingsForm(false)}</div>
+  <div class="card" style="margin-top:16px"><h2>Preus</h2><p class="mut small">Els preus de partida són estimacions d'un súper típic, ajustades pel nivell de preus de cada cadena. Quan en corregeixes un a la llista, Cistella el recorda per a aquell supermercat.</p><button class="btn ghost" data-a="resetprices">Esborra els preus que he corregit</button></div>
+  <div class="card" style="margin-top:16px"><h2>Instal·la Cistella</h2><p class="mut small">Un cop instal·lada, té la seva icona, s'obre a pantalla completa i funciona sense connexió.</p><button class="btn" data-a="install" id="instbtn"${instEv?"":" hidden"}>Instal·la-la ara</button><p><b>iPhone (Safari):</b> botó Comparteix → «Afegeix a la pantalla d'inici».<br><b>Android (Chrome):</b> menú ⋮ → «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».</p></div>
+  <div class="card" style="margin-top:16px"><h2>Còpia de seguretat</h2><p class="mut small">Les dades es guarden només en aquest mòbil. Copia-les per passar-les a un altre dispositiu o per no perdre-les.</p><div class="row2"><button class="btn ghost" data-a="backup">Copia les meves dades</button><button class="btn ghost" data-a="restore">Restaura una còpia</button></div><textarea id="bk" hidden aria-label="Dades de Cistella" style="margin-top:12px"></textarea><button class="btn" data-a="restoreok" id="bkok" hidden style="margin-top:10px">Restaura aquestes dades</button></div>
+  <p class="mut small" style="margin-top:16px">Les dades es guarden en aquest dispositiu.</p>`}
+
+const empty=(t,b,h)=>`<div class="card empty"><h2>${t}</h2><a class="btn" href="${h}">${b}</a></div>`;
+
+function render(){
+  const v=view();
+  document.querySelectorAll("#nav a").forEach(a=>a.toggleAttribute("aria-current",a.getAttribute("href")==="#"+v));
+  $("#main").innerHTML=({setmana:vWeek,llista:vList,nevera:vFridge,receptes:vRecipes,ajustos:vSettings})[v]();
+  if(v==="receptes")fillRecipes();
+}
+
+/* ---------- modal ---------- */
+let lastFocus=null;
+function openModal(html){lastFocus=document.activeElement;$("#sheet").innerHTML=html;$("#modal").hidden=false;($("#sheet").querySelector("input,button")||$("#sheet")).focus()}
+function closeModal(){$("#modal").hidden=true;$("#sheet").innerHTML="";lastFocus?.focus?.()}
+function recipeModal(id){
+  const r=byId(id);if(!r)return;const P=S.plan?.people||S.people;
+  const M=mult(r,P),nu=nutri(r),f=fit(r),T=target(),okT=T&&!T.minor;
+  const ings=Object.entries(r.q).filter(([k])=>I[k]).map(([k,q])=>`<li><b>${fq(q*M,I[k].u)}</b><span>${esc(I[k].sn)}</span></li>`).join("")+(r.extra||[]).map(x=>`<li><b>—</b><span>${esc(x)} <span class="meta">(per persona)</span></span></li>`).join("");
+  openModal(`<div class="shead"><div><h2>${esc(r.n)}</h2><div class="meta">${esc(r.t)} min · ${P} ${P===1?"persona":"persones"} · ${money(portion(r))}/ració · ${fmtK(nu.k)} kcal i ${Math.round(nu.p)} g proteïna per ració estàndard</div></div><button class="ico" data-a="close" aria-label="Tanca">${ICON_X}</button></div>
+  ${okT?`<p class="fact" style="margin:14px 0 0">La teva ració${f!==1?` (${String(f).replace(".",",")}× l'estàndard)`:""}<b>${fmtK(nu.k*f)} kcal · ${Math.round(nu.p*f)} g proteïna</b></p>`:""}
+  <h3 style="margin-top:16px">Ingredients${okT&&P>1&&f!==1?" <span class=\"meta\">(ja inclou la teva ració ajustada)</span>":""}</h3><ul class="ings">${ings}</ul><p class="mut small">Del rebost: ${PANTRY}.</p>
+  ${r.notp?`<p class="warn">Aquest plat no va bé per a tàper: millor fer-lo el mateix dia.</p>`:`<p class="fact" style="margin:0 0 16px">Per a tàper<b style="font-size:17px">${keepD(r)} dies a la nevera${r.z?" · es pot congelar":" · no el congelis"}</b>${r.tip?`<span style="display:block;margin-top:4px">${esc(r.tip)}</span>`:""}</p>`}
+  <h3>Com es fa</h3><ol class="steps">${r.s.map(s=>`<li>${esc(s[0])}${s[1]?` <span class="meta">· ${esc(s[1])} min</span>`:""}</li>`).join("")}</ol>
+  <div class="row2" style="margin-top:18px"><button class="btn big" data-a="cook" data-id="${esc(r.id)}">Mode cuina</button>${r.mine?`<button class="btn ghost" data-a="delmine" data-id="${esc(r.id)}">Esborra la recepta</button>`:""}</div>`)}
+
+function swapModal(i){
+  const cur=S.plan.slots[i],n=planNeed(),P=S.plan.people,base=costNeed(n);const cr=cur&&byId(cur);if(cr)addNeed(n,cr,P,-1);
+  const opts=allR().filter(eligible).filter(r=>r.id!==cur&&slotOk(r,i,S.plan.meals)).map(r=>{const m={...n};addNeed(m,r,P);return{r,c:costNeed(m)}});
+  opts.sort((a,b)=>(a.c<=S.budget?0:1)-(b.c<=S.budget?0:1)||a.c-b.c);
+  const d=c=>{const x=c-base;return `<span class="d ${x>0.005?"up":"dn"}">${x>0.005?"+":x<-0.005?"−":"±"}${money(Math.abs(x))}</span>`};
+  const day=DAYS[Math.floor(i/S.plan.meals)],lab=S.plan.meals===2?(i%2?"sopar":"dinar"):"àpat";
+  openModal(`<div class="shead"><div><h2>Canvia el ${lab} de ${day.toLowerCase()}</h2><div class="meta">Ara: ${cr?esc(cr.n):"menjo fora"} · la diferència és sobre el total de la llista</div></div><button class="ico" data-a="close" aria-label="Tanca">${ICON_X}</button></div>
+  <div style="margin-top:10px">${cur?`<button class="opt" data-a="pick" data-i="${i}" data-id=""><span><b>Menjo fora o sobres</b><br><span class="meta">Treu aquest àpat del pla</span></span>${d(costNeed(n))}</button>`:""}
+  ${opts.slice(0,16).map(o=>`<button class="opt" data-a="pick" data-i="${i}" data-id="${esc(o.r.id)}"><span><b>${esc(o.r.n)}</b><br><span class="meta">${o.r.t} min${o.c>S.budget?" · et passaries del pressupost":""}</span></span>${d(o.c)}</button>`).join("")}</div>`)}
+
+function priceModal(k){const it=I[k],cur=price(k),def=Math.round(it.p*factor()*100)/100;
+  openModal(`<div class="shead"><div><h2>${esc(it.n)}</h2><div class="meta">Preu per paquet a ${esc(STORES[S.store][0])}</div></div><button class="ico" data-a="close" aria-label="Tanca">${ICON_X}</button></div>
+  <form id="pf" data-k="${k}" style="margin-top:14px;display:grid;gap:12px"><label class="field"><span>Preu real (€)</span><input type="number" name="p" min="0" max="500" step="0.01" value="${cur.toFixed(2)}" required></label>
+  <div class="row2"><button class="btn" type="submit">Desa</button><button class="btn ghost" type="button" data-a="pricereset" data-k="${k}">Torna a l'estimació (${money(def)})</button></div></form>`)}
+
+/* ---------- mode cuina ---------- */
+let ck=null,ac=null,wl=null;
+function cookOpen(id,M,N){const r=byId(id);if(!r)return;closeModal();const P=S.plan?.people||S.people;
+  ck={r,i:0,P,N,M:M||mult(r,P),steps:[{pre:true}].concat(r.s.map(s=>({t:s[0],m:s[1]}))),end:0,iv:null};
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  try{navigator.wakeLock?.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
+  $("#cook").hidden=false;cookRender();$("#cook").querySelector("button")?.focus()}
+function cookClose(){if(!ck)return;clearInterval(ck.iv);ck=null;$("#cook").hidden=true;$("#cook").innerHTML="";try{wl?.release()}catch(e){}wl=null}
+function cookRender(){const {r,i,steps,P}=ck,st=steps[i];
+  const body=st.pre?`<div class="cstep" style="margin-bottom:16px">Abans de començar, prepara-ho tot${ck.N?` <span style="display:block;font-size:.55em;opacity:.8">Quantitats per ${ck.N===1?"al tàper":"als "+ck.N+" tàpers"} d'aquesta recepta</span>`:""}</div><ul>${Object.entries(r.q).filter(([k])=>I[k]).map(([k,q])=>`<li>${fq(q*ck.M,I[k].u)} de ${esc(I[k].sn)}</li>`).join("")}${(r.extra||[]).map(x=>`<li>${esc(x)}</li>`).join("")}<li>${PANTRY}</li></ul>`
+   :`<div class="cstep">${esc(st.t)}</div>${st.m?`<div class="timer" id="tmr"><span class="clock" id="clk">${String(st.m).padStart(2,"0")}:00</span><button class="btn" data-a="tstart" style="background:#fff;color:#123a25">Inicia ${esc(st.m)} min</button></div>`:""}`;
+  $("#cook").innerHTML=`<div class="ctop"><div><div style="opacity:.75;font-size:14px">${i?`Pas ${i} de ${steps.length-1}`:"Ingredients"}</div><b style="font:700 20px Outfit,sans-serif">${esc(r.n)}</b></div><button class="ico" data-a="cclose" aria-label="Surt del mode cuina">${ICON_X}</button></div>
+  <div class="cbody">${body}</div>
+  <div><div class="cnav"><button class="btn ghost" data-a="cprev"${i?"":" disabled"}>Enrere</button><button class="btn" data-a="cnext">${i<steps.length-1?"Següent":"Bon profit!"}</button></div><div class="dots">${steps.map((_,j)=>`<i class="${j===i?"on":""}"></i>`).join("")}</div></div>`;
+  if(ck.iv&&ck.tStep===i)tick()}
+function cookGo(d){if(!ck)return;const n=ck.i+d;if(n<0)return;if(n>=ck.steps.length){cookClose();toast("Bon profit!");return}ck.i=n;cookRender()}
+function tStart(){const m=ck.steps[ck.i].m;clearInterval(ck.iv);ck.end=Date.now()+m*60000;ck.tStep=ck.i;ck.iv=setInterval(tick,250);try{ac?.resume()}catch(e){}tick()}
+function tick(){if(!ck)return;const left=Math.max(0,ck.end-Date.now()),c=$("#clk");
+  if(c&&ck.tStep===ck.i){c.textContent=String(Math.floor(left/60000)).padStart(2,"0")+":"+String(Math.floor(left/1000)%60).padStart(2,"0")}
+  if(left<=0){clearInterval(ck.iv);ck.iv=null;$("#tmr")?.classList.add("ring");beep();toast("Temps!")}}
+function beep(){try{if(!ac)return;for(let j=0;j<3;j++){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+j*.45;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.4)}}catch(e){}try{navigator.vibrate?.([300,150,300])}catch(e){}}
+
+/* ---------- Claude ---------- */
+const catalog=()=>Object.entries(I).map(([k,v])=>`${k}: ${v.sn} (${v.u})`).join("\n");
+const restr=()=>{const a=S.allergy.map(c=>ALLERGY.find(x=>x[0]===c)[1]);if(S.diet!=="tot")a.push(DIET[S.diet][0]);return a.length?a.join(", "):"cap"};
+function parseJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("json");return JSON.parse(t.slice(a,b+1))}
+async function ask(prompt,images){const sm=await cu("sample");if(!sm)throw{code:"none"};const o={modelTier:"default"};
+  if(images){const lim=await sm.limits?.();if(!lim||!lim.images)throw{code:"noimg"};o.images=images}
+  const r=await sm(prompt,o);return parseJSON(r.text||"")}
+const errMsg=e=>e&&e.code==="rate_limited"?"Massa peticions seguides. Torna-ho a provar d'aquí a una estona.":e&&e.code==="not_granted"?"No has donat permís per consultar Claude des d'aquesta pàgina.":e&&e.code==="noimg"?"Aquesta vista no pot enviar imatges a Claude.":"No ho he pogut llegir bé. Torna-ho a provar.";
+async function shrink(file){const bmp=await createImageBitmap(file),s=Math.min(1,1280/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,"image/jpeg",.85))}
+async function scanPhoto(file){const box=$("#scan");if(!box)return;box.innerHTML='<span class="spin"></span> Mirant què hi ha…';
+  try{const blob=await shrink(file);
+    const j=await ask(`Mira aquesta foto d'una nevera, un rebost o uns aliments. Identifica els aliments que es veuen.
+Catàleg d'ingredients (id: nom, unitat):
+${catalog()}
+Restriccions de la persona: ${restr()}.
+Respon NOMÉS amb JSON, sense text abans ni després:
+{"items":[{"name":"nom curt en català","id":"id del catàleg o null"}],"ideas":[{"n":"nom del plat","why":"frase curta: què aprofita","t":minuts}]}
+Dona 3 idees de plats senzills i casolans que aprofitin sobretot el que hi ha i respectin les restriccions.`,[blob]);
+    const items=Array.isArray(j.items)?j.items.slice(0,40):[],ideas=Array.isArray(j.ideas)?j.ideas.slice(0,4):[];
+    const ids=items.map(x=>x&&x.id).filter(k=>typeof k==="string"&&I[k]);
+    S.fridge=[...new Set(S.fridge.concat(ids))];save();
+    render();const b2=$("#scan");if(!b2)return;
+    b2.innerHTML=`<p><b>He vist:</b> <span id="seen"></span></p>${ideas.length?`<h3>Idees de Claude</h3><div id="ideas"></div>`:""}`;
+    $("#seen").textContent=items.map(x=>String(x&&x.name||"")).filter(Boolean).join(", ")||"no he reconegut cap aliment clar";
+    const id=$("#ideas");if(id)for(const x of ideas){const d=document.createElement("div");d.style.cssText="padding:8px 0;border-bottom:1px solid var(--line)";const b=document.createElement("b");b.textContent=String(x.n||"");const s=document.createElement("div");s.className="meta";s.style.whiteSpace="normal";s.textContent=[x.why,x.t?x.t+" min":""].filter(Boolean).join(" · ");d.append(b,s);id.append(d)}
+  }catch(e){box.textContent=errMsg(e)}}
+async function importRecipe(){const ta=$("#imptxt"),st=$("#impst"),btn=document.querySelector('[data-a="import"]');const txt=(ta?.value||"").trim();
+  if(txt.length<40){st.textContent="Enganxa una recepta una mica més llarga.";return}
+  btn.disabled=true;st.innerHTML='<span class="spin"></span> Llegint la recepta…';
+  try{const j=await ask(`Converteix aquesta recepta a JSON en català.
+Catàleg d'ingredients (id: nom, unitat):
+${catalog()}
+Regles: posa a "q" cada ingredient que correspongui a un id del catàleg, amb la quantitat PER PERSONA en la unitat del catàleg (divideix pel nombre de racions; si no ho diu, suposa 4). Ignora oli, sal, pebre, espècies, vinagre i aigua. Els ingredients que no siguin al catàleg van a "extra" com a text curt amb la quantitat per persona. Passos curts i clars; "m" són els minuts d'espera o cocció del pas, o null.
+Respon NOMÉS amb JSON:
+{"n":"nom","t":minuts totals,"q":{"id":quantitat},"extra":["..."],"s":[{"x":"pas","m":null}]}
+Recepta:
+"""${txt.slice(0,12000)}"""`);
+    const q={};if(j.q&&typeof j.q==="object")for(const k in j.q){const v=Number(j.q[k]);if(I[k]&&v>0&&v<5000)q[k]=v}
+    const extra=Array.isArray(j.extra)?j.extra.map(String).filter(Boolean).slice(0,20):[];
+    const s=Array.isArray(j.s)?j.s.slice(0,30).map(x=>[String(x&&x.x||x||""),Number(x&&x.m)>0?Math.round(Number(x.m)):undefined]).filter(x=>x[0]):[];
+    if(!s.length||!j.n)throw new Error("buit");
+    const r={id:"u"+Date.now().toString(36),n:String(j.n).slice(0,80),t:Math.max(5,Math.min(600,Math.round(Number(j.t)||30))),q,extra,s,mine:true,plan:!extra.length&&Object.keys(q).length>0};
+    S.mine.push(r);save();render();toast(r.plan?"Recepta importada. Ja pot sortir als teus menús.":"Recepta importada. Té ingredients fora del catàleg, així que la tens per cuinar però no entra als menús.");
+  }catch(e){if(st)st.textContent=errMsg(e);if(btn)btn.disabled=false}}
+
+/* ---------- accions ---------- */
+let tt=null;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+function listText(){const {rows,total}=listData();let out=`Llista de la compra · ${STORES[S.store][0]}\n`;
+  for(const s of SECS){const g=rows.filter(r=>!r.have&&r.it.sec===s);if(!g.length)continue;out+=`\n${s}\n`+g.map(r=>`- ${r.packs} × ${r.it.n} — ${money(r.cost)}`).join("\n")+"\n"}
+  return out+`\nTotal: ${money(total)}`}
+
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a]");
+  if(!b){if(e.target===$("#modal"))closeModal();return}
+  const a=b.dataset.a,k=b.dataset.k,id=b.dataset.id;
+  if(a==="open")recipeModal(id);
+  else if(a==="close")closeModal();
+  else if(a==="swap")swapModal(+b.dataset.i);
+  else if(a==="pick"){S.plan.slots[+b.dataset.i]=id||null;save();closeModal();render()}
+  else if(a==="regen"){b.disabled=true;b.textContent="Pensant…";setTimeout(()=>{generate();render();toast("Setmana nova a punt.")},30)}
+  else if(a==="check"){S.checked[k]=b.checked;save();render();document.querySelector(`[data-a="check"][data-k="${k}"]`)?.focus()}
+  else if(a==="have"){if(!S.have.includes(k))S.have.push(k);save();render();toast(I[k].sn+": ja ho tens, no compta al total.")}
+  else if(a==="unhave"){S.have=S.have.filter(x=>x!==k);save();render()}
+  else if(a==="uncheck"){S.checked={};save();render()}
+  else if(a==="price")priceModal(k);
+  else if(a==="pricereset"){delete S.prices[S.store+":"+k];save();closeModal();render()}
+  else if(a==="resetprices"){S.prices={};save();toast("Preus corregits esborrats.")}
+  else if(a==="copy"){const t=listText();try{await navigator.clipboard.writeText(t);toast("Llista copiada. Enganxa-la on vulguis.")}catch(err){const c=$("#copybox");c.hidden=false;c.value=t;c.style.cssText="margin-top:16px;min-height:260px";c.focus();c.select();toast("Selecciona el text i copia'l.")}}
+  else if(a==="frhave"){S.have=[...new Set(S.have.concat(S.fridge))];save();toast("Fet. Si fas una setmana nova, aprofitarà el que ja tens.");render()}
+  else if(a==="frclear"){S.fridge=[];save();render()}
+  else if(a==="import")importRecipe();
+  else if(a==="delmine"){S.mine=S.mine.filter(m=>m.id!==id);if(S.plan)S.plan.slots=S.plan.slots.map(x=>x===id?null:x);save();closeModal();render()}
+  else if(a==="cook")cookOpen(id,+b.dataset.m||0,+b.dataset.n||0);
+  else if(a==="cclose")cookClose();
+  else if(a==="install"){if(instEv){instEv.prompt();instEv=null;b.hidden=true}}
+  else if(a==="backup"){const t=JSON.stringify(S),x=$("#bk");try{await navigator.clipboard.writeText(t);toast("Dades copiades. Guarda-les en una nota.")}catch(err){x.hidden=false;x.value=t;x.focus();x.select();toast("Selecciona el text i copia'l.")}}
+  else if(a==="restore"){const x=$("#bk");x.hidden=false;x.value="";x.placeholder="Enganxa aquí la còpia";x.focus();$("#bkok").hidden=false}
+  else if(a==="restoreok"){try{const o=JSON.parse($("#bk").value);if(!o||typeof o!=="object"||!("budget" in o))throw 0;S=Object.assign(defaults(),o);save();render();toast("Dades restaurades.")}catch(err){toast("Aquest text no és una còpia de Cistella.")}}
+  else if(a==="cnext")cookGo(1);
+  else if(a==="cprev")cookGo(-1);
+  else if(a==="tstart")tStart();
+});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.dataset.a==="fr"){const k=t.value;S.fridge=t.checked?[...new Set(S.fridge.concat(k))]:S.fridge.filter(x=>x!==k);save();const r=$("#fres");if(r)r.innerHTML=fridgeResults();const h=document.querySelector('[data-a="frhave"]');if(h)h.disabled=!S.fridge.length}
+  else if(t.id==="photo"&&t.files&&t.files[0])scanPhoto(t.files[0]);
+});
+document.addEventListener("input",e=>{if(e.target.id==="rq")fillRecipes()});
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target;
+  if(f.id==="setf"){const d=new FormData(f);
+    S.store=STORES[d.get("store")]?d.get("store"):"mercadona";S.budget=Math.max(10,Math.min(1000,Number(d.get("budget"))||50));S.people=Math.max(1,Math.min(8,+d.get("people")||2));
+    S.meals=+d.get("meals")===1?1:2;S.diet=DIET[d.get("diet")]?d.get("diet"):"tot";S.allergy=d.getAll("allergy").filter(c=>ALLERGY.some(x=>x[0]===c));
+    S.tp=d.has("tp");S.tpDays=+d.get("tpDays")===1?1:2;S.tpWhich=d.get("tpWhich")==="tot"?"tot":"dinar";S.quickDin=[0,15,20,30].includes(+d.get("quickDin"))?+d.get("quickDin"):20;S.oven=d.has("oven");S.air=d.has("air");S.maxT=+d.get("maxT")||0;
+    S.goal=GOALS.some(g=>g[0]===d.get("goal"))?d.get("goal"):"mantenir";S.h=Math.max(120,Math.min(230,+d.get("h")||170));S.w=Math.max(30,Math.min(300,+d.get("w")||70));S.age=Math.max(12,Math.min(100,Math.round(+d.get("age")||30)));
+    S.sex=["h","d","x"].includes(d.get("sex"))?d.get("sex"):"x";S.act=ACTS.some(a=>a[0]===+d.get("act"))?+d.get("act"):1.375;S.goalNote="";
+    if(S.age<18)S.goalNote="Com que tens menys de 18 anys, no calculo calories: et faig menús equilibrats amb racions normals. Si vols canviar de pes, parla-ho amb el teu metge o la teva metgessa.";
+    else if(S.goal==="perdre"&&S.w/((S.h/100)**2)<18.5){S.goal="mantenir";S.goalNote="Amb la teva alçada i el teu pes, perdre pes no és recomanable, així que he planificat per mantenir-te. Si tens dubtes, parla-ho amb un professional de la salut."}
+    const btn=f.querySelector("[type=submit]");btn.disabled=true;btn.textContent="Preparant la setmana…";
+    setTimeout(()=>{const ok=generate();save();if(ok){if(location.hash!=="#setmana")location.hash="setmana";render();window.scrollTo(0,0);toast("La teva setmana és a punt.")}else{btn.disabled=false;btn.textContent="Torna-ho a provar"}},30)}
+  else if(f.id==="pf"){const v=Number(new FormData(f).get("p"));if(v>=0&&v<=500){S.prices[S.store+":"+f.dataset.k]=Math.round(v*100)/100;save()}closeModal();render()}
+});
+document.addEventListener("keydown",e=>{
+  if(ck){if(e.key==="ArrowRight")cookGo(1);else if(e.key==="ArrowLeft")cookGo(-1);else if(e.key==="Escape")cookClose();return}
+  if(e.key==="Escape"&&!$("#modal").hidden)closeModal()});
+addEventListener("hashchange",()=>{closeModal();render();window.scrollTo(0,0)});
+
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;const b=$("#instbtn");if(b)b.hidden=false});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+render();
+cu("sample").then(s=>{canAsk=!!s;if(canAsk&&["nevera","receptes"].includes(view()))render()});
+(async()=>{try{const [db,u]=await Promise.all([cu("db"),cu("user")]);if(!db||!u)return;const uid=await u.id();if(!uid)return;
+  ref=db.doc("data/users/"+uid+"/cistella");dbOn=true;const snap=await ref.get();
+  if(snap.exists){const d=snap.data();if(d&&typeof d.v==="string"&&(d.ts||0)>(S.ts||0)){S=Object.assign(defaults(),JSON.parse(d.v));try{localStorage.setItem(K,d.v)}catch(e){}render()}else if((S.ts||0)>(d?.ts||0))push()}
+  else if(S.ts)push();
+  if(view()==="ajustos")render()}catch(e){}})();
+}
+</script>
+</body>
+</html>
